@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backend Engineer — Laravel / MySQL / Arsitektur Sistem</title>
+<meta name="description" content="Backend engineer yang fokus di arsitektur Laravel, desain skema MySQL, dan keamanan REST API. Tanpa basa-basi." />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          paper: '#F4F2EC',
+          yolk: '#FFDE4D',
+          cyan: '#00F0FF',
+          flame: '#FF5C00',
+          ink: '#0A0A0A',
+        },
+      },
+    },
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background-color: #F4F2EC; }
+  .font-display { font-family: 'Archivo Black', 'Arial Black', sans-serif; }
+  .font-data { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+  /* hard offset shadow utilities — dipakai berulang, jadi disimpan sebagai class */
+  .shadow-brut-sm { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
+  .shadow-brut-md { box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); }
+  .shadow-brut-lg { box-shadow: 14px 14px 0px 0px rgba(0,0,0,1); }
+  .shadow-brut-cyan { box-shadow: 8px 8px 0px 0px #00F0FF; }
+
+  .hatch-bg {
+    background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 1px, transparent 1px, transparent 10px);
+  }
+
+  .marquee-track { display: inline-flex; animation: marquee 24s linear infinite; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  ::selection { background-color: #0A0A0A; color: #FFDE4D; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid #0A0A0A;
+    outline-offset: 3px;
+  }
+
+  /* tab panel transition — snap, bukan fade halus, biar konsisten sama logika brutalist */
+  .tab-panel { display: none; }
+  .tab-panel.is-active { display: block; }
+
+  /* skill card flip indicator */
+  .skill-card[aria-expanded="true"] .skill-card-chevron { transform: rotate(180deg); }
+  .skill-card-detail { display: none; }
+  .skill-card[aria-expanded="true"] .skill-card-detail { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .marquee-track { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+
+<body class="bg-paper text-ink antialiased">
+
+<!-- ============ NAV ============ -->
+<header class="sticky top-0 z-50 bg-paper border-b-4 border-ink">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+    <a href="#top" class="font-display text-lg sm:text-xl tracking-tight">
+      AHMAD<span class="text-flame">.</span>DEV
+    </a>
+    <nav class="hidden md:flex items-center gap-1 font-data text-sm font-bold uppercase">
+      <a href="#matrix" class="px-4 py-2 border-2 border-transparent hover:border-ink hover:bg-yolk">Kompetensi</a>
+      <a href="#lab" class="px-4 py-2 border-2 border-transparent hover:border-ink hover:bg-yolk">Lab</a>
+      <a href="#kontak" class="px-4 py-2 border-2 border-ink bg-ink text-paper hover:bg-yolk hover:text-ink">Kontak</a>
+    </nav>
+    <a href="#kontak" class="md:hidden font-data text-xs font-bold uppercase px-3 py-2 border-2 border-ink bg-ink text-paper">Menu</a>
+  </div>
+</header>
+
+<!-- ============ MARQUEE STRIP ============ -->
+<div class="bg-ink text-paper border-b-4 border-ink overflow-hidden whitespace-nowrap">
+  <div class="marquee-track font-data text-xs sm:text-sm font-bold uppercase py-2">
+    <span class="px-6">LARAVEL 11</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">MYSQL 8</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">ELOQUENT ORM</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">SANCTUM AUTH</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">NORMALISASI DATABASE</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">ANTI N+1 QUERY</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">REST API DESIGN</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">LARAVEL 11</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">MYSQL 8</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">ELOQUENT ORM</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">SANCTUM AUTH</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">NORMALISASI DATABASE</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">ANTI N+1 QUERY</span><span class="text-yolk px-2">//</span>
+    <span class="px-6">REST API DESIGN</span><span class="text-yolk px-2">//</span>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="px-5 sm:px-8 pt-10 sm:pt-16 pb-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="bg-yolk border-4 border-ink shadow-brut-lg p-6 sm:p-12 hatch-bg">
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 lg:gap-12 items-start">
+
+        <div>
+          <p class="font-data text-xs sm:text-sm font-bold uppercase mb-5 inline-block bg-ink text-paper px-3 py-1">
+            Status: Terbuka untuk peran backend / full-stack
+          </p>
+
+          <h1 class="font-display text-[2.2rem] leading-[0.95] sm:text-5xl md:text-6xl lg:text-[4.4rem] uppercase tracking-tight mb-6">
+            Backend engineer tanpa basi-basi.
+            <span class="block">Nol proyek profesional,</span>
+            <span class="block text-paper [-webkit-text-stroke:2px_#0A0A0A] [text-stroke:2px_#0A0A0A]">tapi siap deploy.</span>
+          </h1>
+
+          <div class="max-w-2xl bg-paper border-4 border-ink p-4 sm:p-5 mb-7">
+            <p class="font-data text-sm sm:text-base leading-relaxed">
+              Saya menulis kode Laravel yang gampang dirawat, merancang skema MySQL yang ternormalisasi, dan mengoptimalkan query sebelum jadi masalah di production. Bukan portofolio yang dipenuhi clone tutorial. Yang ada di bawah ini murni hal yang bisa saya bangun, dan cara berpikir saya menyelesaikannya dengan benar.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-7">
+            <a href="#lab" class="font-display text-sm sm:text-base uppercase bg-ink text-paper px-6 py-4 border-4 border-ink shadow-brut-sm hover:bg-flame hover:text-ink active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+              Lihat lab arsitektur →
+            </a>
+            <a href="#kontak" class="font-display text-sm sm:text-base uppercase bg-paper text-ink px-6 py-4 border-4 border-ink shadow-brut-sm hover:bg-cyan active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+              Hubungi saya
+            </a>
+          </div>
+
+          <!-- raw social links -->
+          <div class="flex flex-wrap gap-3 font-data text-xs sm:text-sm font-bold uppercase">
+            <a href="https://github.com/ahmadsyafii0706-prog" target="_blank" rel="noopener noreferrer"
+              class="flex items-center gap-2 bg-paper border-2 border-ink px-3 py-2 hover:bg-ink hover:text-paper active:translate-x-[2px] active:translate-y-[2px] transition-none">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.5 0 12.3c0 5.43 3.44 10.04 8.21 11.67.6.12.82-.27.82-.6 0-.3-.01-1.08-.02-2.12-3.34.75-4.04-1.65-4.04-1.65-.55-1.43-1.34-1.82-1.34-1.82-1.1-.77.08-.75.08-.75 1.21.09 1.85 1.27 1.85 1.27 1.08 1.9 2.83 1.35 3.52 1.03.11-.8.42-1.35.76-1.66-2.67-.31-5.47-1.37-5.47-6.1 0-1.35.46-2.45 1.22-3.31-.12-.31-.53-1.56.12-3.25 0 0 1-.33 3.3 1.26.96-.27 1.98-.41 3-.41 1.02 0 2.04.14 3 .41 2.3-1.59 3.3-1.26 3.3-1.26.65 1.69.24 2.94.12 3.25.76.86 1.22 1.96 1.22 3.31 0 4.74-2.81 5.78-5.49 6.09.43.38.81 1.13.81 2.28 0 1.64-.02 2.97-.02 3.37 0 .33.22.72.83.6C20.57 22.33 24 17.72 24 12.3 24 5.5 18.63 0 12 0Z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/ahmad-syafii-7b1b86357/" target="_blank" rel="noopener noreferrer"
+              class="flex items-center gap-2 bg-paper border-2 border-ink px-3 py-2 hover:bg-ink hover:text-paper active:translate-x-[2px] active:translate-y-[2px] transition-none">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.84-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.36V9h3.42v1.56h.05c.48-.9 1.64-1.84 3.38-1.84 3.61 0 4.28 2.38 4.28 5.47v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.8 0 0 .78 0 1.75v20.5C0 23.22.8 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.75V1.75C24 .78 23.2 0 22.22 0Z"/></svg>
+              LinkedIn
+            </a>
+            <a href="https://mail.google.com/mail/u/0/#inbox?compose=GTvVlcSKhbnrTHKhjtZhZnsTgHdfVjgDhHTxPsRZCmRVZLKbdMMnWvXFDrqlxFxxRCvFdwHLmmFdF" target="_blank" rel="noopener noreferrer"
+              class="flex items-center gap-2 bg-paper border-2 border-ink px-3 py-2 hover:bg-ink hover:text-paper active:translate-x-[2px] active:translate-y-[2px] transition-none">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 6 9 7 9-7"/></svg>
+              Email
+            </a>
+          </div>
+        </div>
+
+        <!-- ===== Brutalist profile picture frame ===== -->
+        <div class="justify-self-center lg:justify-self-end">
+          <div class="relative w-44 h-44 sm:w-56 sm:h-56">
+            <!-- offset shadow block sits behind, drawn first -->
+            <div class="absolute inset-0 translate-x-3 translate-y-3 bg-ink border-4 border-ink" aria-hidden="true"></div>
+            <!-- actual frame -->
+            <div class="relative w-full h-full bg-paper border-4 border-ink overflow-hidden">
+              <!-- GANTI FOTO: ganti src di bawah ini dengan foto asli kamu (rasio 1:1 disarankan) -->
+              <img
+                src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23F4F2EC'/%3E%3Ccircle cx='100' cy='78' r='38' fill='%230A0A0A'/%3E%3Cpath d='M30 195c0-50 31-80 70-80s70 30 70 80z' fill='%230A0A0A'/%3E%3C/svg%3E"
+                alt="Placeholder foto profil — ganti dengan foto asli"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <!-- label kecil di sudut -->
+            <span class="absolute -top-3 -left-3 bg-cyan text-ink font-data text-[10px] font-bold uppercase px-2 py-1 border-2 border-ink rotate-[-4deg]">
+              foto
+            </span>
+          </div>
+          <p class="font-data text-[10px] sm:text-xs font-bold uppercase mt-3 text-center max-w-[14rem] bg-paper border-2 border-ink px-2 py-1.5">
+            Ganti gambar ini dengan foto kamu di kode sumber
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MATRIX KOMPETENSI (interactive tabs) ============ -->
+<section id="matrix" class="px-5 sm:px-8 py-10">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-8 border-b-4 border-ink pb-4">
+      <h2 class="font-display text-3xl sm:text-5xl uppercase">Matrix Kompetensi Teknis</h2>
+      <p class="font-data text-xs sm:text-sm font-bold uppercase">Klik kategori untuk lihat detail</p>
+    </div>
+
+    <!-- tab triggers -->
+    <div role="tablist" aria-label="Kategori kompetensi teknis" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+      <button
+        type="button" role="tab" id="tab-laravel" aria-controls="panel-laravel" aria-selected="true"
+        data-tab="laravel"
+        class="tab-trigger font-display text-base sm:text-lg uppercase px-5 py-4 border-4 border-ink bg-ink text-paper shadow-brut-sm active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none text-left flex items-center justify-between">
+        Laravel &amp; PHP <span class="font-data text-xs">8.3</span>
+      </button>
+      <button
+        type="button" role="tab" id="tab-mysql" aria-controls="panel-mysql" aria-selected="false"
+        data-tab="mysql"
+        class="tab-trigger font-display text-base sm:text-lg uppercase px-5 py-4 border-4 border-ink bg-paper text-ink shadow-brut-sm hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none text-left flex items-center justify-between">
+        MySQL <span class="font-data text-xs">v8.0</span>
+      </button>
+      <button
+        type="button" role="tab" id="tab-tailwind" aria-controls="panel-tailwind" aria-selected="false"
+        data-tab="tailwind"
+        class="tab-trigger font-display text-base sm:text-lg uppercase px-5 py-4 border-4 border-ink bg-paper text-ink shadow-brut-sm hover:bg-cyan active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none text-left flex items-center justify-between">
+        Tailwind CSS <span class="font-data text-xs">v3</span>
+      </button>
+    </div>
+
+    <!-- Panel: Laravel -->
+    <div id="panel-laravel" role="tabpanel" aria-labelledby="tab-laravel" class="tab-panel is-active">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Penegakan MVC</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Controller dibuat setipis mungkin. Logika bisnis hidup di service class, bukan numpuk di route closure atau controller method yang 200 baris.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Request Validation</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Pakai Form Request class dengan rule eksplisit. Bukan <code>$request-&gt;validate()</code> yang ditulis acak di tengah controller.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Eloquent Relationship</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Pemetaan hasMany / belongsToMany / polymorphic yang benar, dengan eager loading sebagai default — bukan ditambal belakangan pas query lambat.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Middleware</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Auth gate, rate limiting, dan pembentukan request ditangani sebelum masuk ke controller — bukan sesudahnya.
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Panel: MySQL -->
+    <div id="panel-mysql" role="tabpanel" aria-labelledby="tab-mysql" class="tab-panel">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Normalisasi 1NF–3NF</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Skema dibawa dari 1NF sampai 3NF. Redundansi dihilangkan tanpa memecah tabel berlebihan sampai join jadi mimpi buruk.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Strategi Indexing</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Composite index dibangun berdasarkan pola query yang sebenarnya dipakai, bukan ditebak-tebak setelah aplikasi jalan.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">JOIN Kompleks</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Join multi-tabel dengan kondisi ON yang tepat. Tidak ada cartesian product tak sengaja yang bikin hasil query meledak.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Tuning via EXPLAIN</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Query plan dibaca sebelum kode di-deploy, bukan setelah ada laporan "kenapa loading lama banget."
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Panel: Tailwind -->
+    <div id="panel-tailwind" role="tabpanel" aria-labelledby="tab-tailwind" class="tab-panel">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Utility-First Composition</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Layout disusun langsung dari utility class, tanpa abstraksi komponen prematur yang bikin debugging makin ribet.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Struktur Semantik</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Markup tetap bermakna di balik tumpukan utility class — bukan div soup yang cuma dipahami sama yang nulis.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Konfigurasi Custom</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Token tema (warna, spacing, type scale) di-extend lewat config, bukan dipaksa-paksakan ke default yang nggak cocok.
+          </div>
+        </button>
+
+        <button type="button" class="skill-card text-left bg-paper border-4 border-ink shadow-brut-md p-5 hover:bg-yolk active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-none" aria-expanded="false">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg uppercase">Disiplin Responsif</h3>
+            <span class="skill-card-chevron font-data text-xl transition-none">▾</span>
+          </div>
+          <div class="skill-card-detail font-data text-sm mt-3 pt-3 border-t-2 border-ink leading-relaxed">
+            Breakpoint mobile-first dari awal. Tidak ada layout yang cuma enak dilihat di desktop terus berantakan di 375px.
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ LAB ARSITEKTUR ============ -->
+<section id="lab" class="px-5 sm:px-8 py-10">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="mb-8 border-b-4 border-ink pb-4">
+      <h2 class="font-display text-3xl sm:text-5xl uppercase mb-2">Lab Arsitektur</h2>
+      <p class="font-data text-sm">Bukan galeri proyek fiktif. Ini masalah desain sistem yang saya tahu cara membongkarnya — lengkap dengan alasan teknisnya, bukan sekadar screenshot dan kata sakti.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Card 1 -->
+      <article class="group bg-ink text-paper border-4 border-ink shadow-brut-md hover:shadow-brut-cyan p-6 flex flex-col transition-none">
+        <span class="font-data text-xs font-bold uppercase text-yolk mb-3">Problem 01 / Desain Skema</span>
+        <h3 class="font-display text-xl sm:text-2xl uppercase mb-4 leading-tight">Skema Database E-Commerce Skala Besar</h3>
+        <p class="font-data text-sm leading-relaxed mb-5 text-paper/90">
+          Order, produk, dan stok di bawah beban tulis bersamaan yang tinggi. Skema harus tetap kuat di skala nyata, bukan cuma lolos test seed lokal.
+        </p>
+        <div class="mt-auto bg-paper/10 border-2 border-paper p-4 font-data text-xs leading-relaxed space-y-2">
+          <p><span class="text-cyan font-bold">FOKUS →</span> Foreign key ditegakkan di level database, bukan cuma divalidasi di kode aplikasi.</p>
+          <p><span class="text-cyan font-bold">FOKUS →</span> Index pada (product_id, status) dan pola serupa yang dipakai query checkout.</p>
+          <p><span class="text-cyan font-bold">FOKUS →</span> Eager loading pada relasi order untuk menghindari N+1 saat render riwayat transaksi.</p>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="group bg-flame text-ink border-4 border-ink shadow-brut-md hover:shadow-brut-cyan p-6 flex flex-col transition-none">
+        <span class="font-data text-xs font-bold uppercase mb-3">Problem 02 / Keamanan API</span>
+        <h3 class="font-display text-xl sm:text-2xl uppercase mb-4 leading-tight">RESTful API Gateway Aman (Laravel Sanctum)</h3>
+        <p class="font-data text-sm leading-relaxed mb-5">
+          API publik harus diperlakukan sebagai trafik yang berpotensi bermusuhan sejak request pertama. Autentikasi dan rate limiting bukan tempelan belakangan.
+        </p>
+        <div class="mt-auto bg-ink/10 border-2 border-ink p-4 font-data text-xs leading-relaxed space-y-2">
+          <p><span class="font-bold">FOKUS →</span> Laravel Sanctum untuk auth berbasis token, di-scope per klien, bukan satu key global.</p>
+          <p><span class="font-bold">FOKUS →</span> Rate limiting disetel per endpoint, bukan satu throttle datar untuk seluruh API.</p>
+          <p><span class="font-bold">FOKUS →</span> Bentuk respons JSON yang konsisten — kode error dan struktur payload sama di semua route.</p>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="group bg-yolk text-ink border-4 border-ink shadow-brut-md hover:shadow-brut-cyan p-6 flex flex-col transition-none">
+        <span class="font-data text-xs font-bold uppercase mb-3">Problem 03 / Multi-Tenant</span>
+        <h3 class="font-display text-xl sm:text-2xl uppercase mb-4 leading-tight">Sistem Kasir (POS) Multi-Tenant</h3>
+        <p class="font-data text-sm leading-relaxed mb-5">
+          Satu sistem, banyak toko, data harus terisolasi rapi tanpa toko A bisa mengintip transaksi toko B — sekaligus tetap gampang di-maintain.
+        </p>
+        <div class="mt-auto bg-ink/10 border-2 border-ink p-4 font-data text-xs leading-relaxed space-y-2">
+          <p><span class="font-bold">FOKUS →</span> Isolasi data per tenant lewat scoping di level query, bukan sekadar kolom <code>tenant_id</code> yang gampang lupa di-filter.</p>
+          <p><span class="font-bold">FOKUS →</span> Transaksi kasir dibungkus DB transaction supaya stok dan catatan kas selalu konsisten, walau koneksi putus di tengah jalan.</p>
+          <p><span class="font-bold">FOKUS →</span> Laporan penjualan per tenant dihitung dengan query teragregasi yang sudah diuji indexnya, bukan loop manual di PHP.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ KONTAK ============ -->
+<section id="kontak" class="px-5 sm:px-8 py-10 pb-20">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="bg-ink text-paper border-4 border-ink shadow-brut-lg p-6 sm:p-12">
+
+      <h2 class="font-display text-3xl sm:text-5xl uppercase mb-3">Ngobrol langsung saja.</h2>
+      <p class="font-data text-sm sm:text-base text-paper/80 mb-10 max-w-xl">
+        Tidak ada widget chat, tidak ada chatbot. Isi form di bawah, atau pakai salah satu tombol — langsung ke GitHub, email, dan LinkedIn.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- Form -->
+        <form id="contact-form" class="bg-paper text-ink border-4 border-paper p-5 sm:p-6 space-y-4" novalidate>
+          <div>
+            <label for="name" class="font-data text-xs font-bold uppercase block mb-2">Nama</label>
+            <input id="name" name="name" type="text" required
+              class="w-full bg-paper border-4 border-ink px-3 py-3 font-data text-sm focus:outline-none focus-visible:outline-3"
+              placeholder="Nama kamu" />
+          </div>
+          <div>
+            <label for="email" class="font-data text-xs font-bold uppercase block mb-2">Email</label>
+            <input id="email" name="email" type="email" required
+              class="w-full bg-paper border-4 border-ink px-3 py-3 font-data text-sm focus:outline-none focus-visible:outline-3"
+              placeholder="kamu@domain.com" />
+          </div>
+          <div>
+            <label for="message" class="font-data text-xs font-bold uppercase block mb-2">Pesan</label>
+            <textarea id="message" name="message" rows="4" required
+              class="w-full bg-paper border-4 border-ink px-3 py-3 font-data text-sm focus:outline-none focus-visible:outline-3 resize-none"
+              placeholder="Lagi bangun apa?"></textarea>
+          </div>
+
+          <button type="submit"
+            class="w-full font-display text-sm sm:text-base uppercase bg-yolk text-ink px-6 py-4 border-4 border-ink shadow-brut-sm hover:bg-cyan active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+            Kirim pesan
+          </button>
+
+          <p id="form-status" class="font-data text-xs font-bold uppercase pt-1" aria-live="polite"></p>
+        </form>
+
+        <!-- Raw links -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+          <a href="https://github.com/ahmadsyafii0706-prog" target="_blank" rel="noopener noreferrer"
+            class="group flex items-center justify-between font-display text-base sm:text-lg uppercase bg-paper text-ink px-6 py-6 border-4 border-paper shadow-brut-sm hover:bg-flame active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+            GitHub <span class="font-data text-xl group-hover:translate-x-1 transition-none">↗</span>
+          </a>
+          <a href="https://mail.google.com/mail/u/0/#inbox?compose=GTvVlcSKhbnrTHKhjtZhZnsTgHdfVjgDhHTxPsRZCmRVZLKbdMMnWvXFDrqlxFxxRCvFdwHLmmFdF" target="_blank" rel="noopener noreferrer"
+            class="group flex items-center justify-between font-display text-base sm:text-lg uppercase bg-paper text-ink px-6 py-6 border-4 border-paper shadow-brut-sm hover:bg-yolk active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+            Email <span class="font-data text-xl group-hover:translate-x-1 transition-none">↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/ahmad-syafii-7b1b86357/" target="_blank" rel="noopener noreferrer" 
+            class="group flex items-center justify-between font-display text-base sm:text-lg uppercase bg-paper text-ink px-6 py-6 border-4 border-paper shadow-brut-sm hover:bg-cyan active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-none">
+            LinkedIn <span class="font-data text-xl group-hover:translate-x-1 transition-none">↗</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t-4 border-ink px-5 sm:px-8 py-6">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-data text-xs font-bold uppercase">
+    <p>© <span id="year"></span> — Dibangun dengan Tailwind CDN, nol framework, nol alasan.</p>
+    <p>Tanpa tracking. Tanpa cookie. Tanpa script analitik.</p>
+  </div>
+</footer>
+
+<script>
+  // tahun footer
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ===== Tab switching: Matrix Kompetensi =====
+  const tabTriggers = document.querySelectorAll('.tab-trigger');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  tabTriggers.forEach(function (trigger) {
+    trigger.addEventListener('click', function () {
+      const target = trigger.getAttribute('data-tab');
+
+      tabTriggers.forEach(function (t) {
+        const active = t === trigger;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          t.classList.add('bg-ink', 'text-paper');
+          t.classList.remove('bg-paper', 'text-ink', 'hover:bg-yolk', 'hover:bg-cyan');
+        } else {
+          t.classList.remove('bg-ink', 'text-paper');
+          t.classList.add('bg-paper', 'text-ink');
+          // kembalikan hover accent sesuai tab asal
+          if (t.dataset.tab === 'laravel') t.classList.add('hover:bg-yolk');
+          if (t.dataset.tab === 'mysql') t.classList.add('hover:bg-yolk');
+          if (t.dataset.tab === 'tailwind') t.classList.add('hover:bg-cyan');
+        }
+      });
+
+      tabPanels.forEach(function (panel) {
+        panel.classList.toggle('is-active', panel.id === 'panel-' + target);
+      });
+    });
+  });
+
+  // ===== Skill card expand/collapse (micro-interaction) =====
+  const skillCards = document.querySelectorAll('.skill-card');
+  skillCards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      const expanded = card.getAttribute('aria-expanded') === 'true';
+      card.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    });
+  });
+
+  // ===== Form kontak =====
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('form-status');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const message = form.message.value.trim();
+
+    if (!name || !email || !message) {
+      status.textContent = 'Isi semua kolom — tidak ada yang opsional di sini.';
+      status.classList.remove('text-cyan');
+      status.classList.add('text-flame');
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      status.textContent = 'Format email itu kelihatan salah. Coba lagi.';
+      status.classList.remove('text-cyan');
+      status.classList.add('text-flame');
+      return;
+    }
+
+    // Belum ada endpoint backend yang terhubung — fallback ke mailto supaya
+    // pesannya benar-benar terkirim ke suatu tempat, bukan hilang ke status sukses palsu.
+    const subject = encodeURIComponent('Pesan dari portofolio — ' + name);
+    const body = encodeURIComponent(message + '\n\n— ' + name + ' (' + email + ')');
+    window.location.href = 'mailto:contact@ahmad.dev?subject=' + subject + '&body=' + body;
+
+    status.textContent = 'Membuka aplikasi email kamu sekarang.';
+    status.classList.remove('text-flame');
+    status.classList.add('text-cyan');
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
